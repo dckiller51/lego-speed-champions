@@ -17,6 +17,10 @@ Une page simple, pensée pour le téléphone, pour suivre ma collection de sets 
 - Un compteur des sets possédés, le pourcentage de la collection, le total dépensé et la valeur au prix de sortie.
 - Des filtres (possédés, à trouver, par année) et une recherche par nom ou numéro.
 - Export et import de la collection en fichier JSON, pour la sauvegarder ou la passer d'un appareil à l'autre.
+- Une liste de souhaits (le cœur) avec son filtre et son coût au prix de sortie.
+- Les économies réalisées par rapport au prix de sortie, au total et set par set.
+- La photo de chaque set en grand, en touchant l'image.
+- Installable sur l'écran d'accueil du téléphone et utilisable sans connexion.
 
 ## Confidentialité
 
