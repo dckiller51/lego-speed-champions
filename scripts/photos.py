@@ -32,7 +32,8 @@ def lego(asset, width):
 
 
 html = open("index.html", encoding="utf-8").read()
-sets = sorted(set(re.findall(r"^(\d{5})\|", html, re.M)))
+raw = re.search(r"const RAW=`(.*?)`;", html, re.S).group(1)
+sets = sorted(set(re.findall(r"^(\d{5})\|", raw.strip(), re.M)))
 
 gallery = {}
 for line in open("images/lego-photos.txt", encoding="utf-8"):
