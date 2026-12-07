@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, .github/workflows/images.yml]
+    paths: [index.html, images/lego-photos.txt, scripts/photos.py, .github/workflows/images.yml]
 
 permissions:
   contents: write
@@ -14,22 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Télécharger les photos manquantes depuis Brickset
-        run: |
-          mkdir -p images/large
-          for n in $(grep -oE '^[0-9]{5}\|' index.html | tr -d '|' | sort -u); do
-            f="images/$n.jpg"
-            if [ ! -s "$f" ]; then
-              curl -fsSL -A "Mozilla/5.0" -o "$f" "https://images.brickset.com/sets/small/$n-1.jpg" || { echo "Pas de petite photo pour $n"; rm -f "$f"; }
-              sleep 0.5
-            fi
-            g="images/large/$n.jpg"
-            if [ ! -s "$g" ]; then
-              curl -fsSL -A "Mozilla/5.0" -o "$g" "https://images.brickset.com/sets/large/$n-1.jpg" || { echo "Pas de grande photo pour $n"; rm -f "$g"; }
-              sleep 0.5
-            fi
-          done
-          echo "Petites : $(ls images/*.jpg | wc -l), grandes : $(ls images/large/*.jpg | wc -l)"
+      - name: Télécharger les photos (Brickset et galerie LEGO)
+        run: python3 scripts/photos.py
       - name: Enregistrer les photos dans le dépôt
         run: |
           git config user.name "github-actions[bot]"

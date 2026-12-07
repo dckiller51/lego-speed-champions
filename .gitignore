@@ -1,3 +1,6 @@
 # Sauvegardes personnelles de la collection (ne pas publier)
 ma-collection*.json
 collection-speed-champions-*.json
+
+# Fichiers temporaires Python
+__pycache__/

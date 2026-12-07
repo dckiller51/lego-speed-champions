@@ -74,12 +74,27 @@ details.note summary{font-weight:600;color:var(--ink);cursor:pointer;min-height:
 textarea{width:100%;font:13px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 dialog{border:0;padding:0;max-width:min(96vw,900px);width:100%;border-radius:16px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.75)}
-dialog img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#fff}
+.zs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#fff;scrollbar-width:none}.zs::-webkit-scrollbar{display:none}
+.zs img{flex:0 0 100%;width:100%;height:min(70vh,640px);object-fit:contain;scroll-snap-align:center;background:#fff}
+.zw{position:relative}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,20,22,.75);color:#fff;font:700 22px Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
+.nav[hidden]{display:none}#prev{left:8px}#next{right:8px}
+#zc{font-size:13px;color:var(--mute);white-space:nowrap}
+.cnt{position:absolute;right:8px;bottom:8px;font:600 12px Inter,sans-serif;background:rgba(20,20,22,.8);color:#fff;padding:2px 7px;border-radius:6px}
 dialog .cap{padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
 dialog .cap b{font-size:16px}
 dialog .cap span{display:block;font-size:13px;color:var(--mute)}
 #close{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 20px Inter,sans-serif;cursor:pointer}
 #inst{display:none}
+.srow{display:flex;gap:8px}.srow input{flex:1}
+.scanb{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--red);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+#scan .body2{padding:14px 16px 16px;display:grid;gap:10px}
+#scan video{display:block;width:100%;max-height:55vh;object-fit:cover;background:#000}
+#scan .vw{position:relative}#scan .vw::after{content:"";position:absolute;left:12%;right:12%;top:38%;bottom:38%;border:3px solid var(--yel);border-radius:10px;pointer-events:none}
+#sres{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}#sres img{width:96px;height:72px;object-fit:contain;background:#fff;border-radius:8px}
+#sres .st{font:900 20px "Titillium Web",sans-serif}#sres .st.ok{color:var(--ok)}#sres .st.no{color:var(--red)}
+.sact{display:flex;gap:8px;flex-wrap:wrap}
+#smsg{font-size:14px;color:var(--mute);margin:0}
 @media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.body{padding:8px}.name{font-size:14px}.wbtn{width:40px}}
 @media(prefers-reduced-motion:reduce){.flag i{transition:none}}
 </style>
@@ -99,7 +114,7 @@ dialog .cap span{display:block;font-size:13px;color:var(--mute)}
 <div class="flag"><i id="prog" style="width:0"></i></div>
 </header>
 <div class="bar"><div class="in wrap">
-<input type="search" id="q" placeholder="Chercher un set (nom ou numéro)" aria-label="Chercher un set">
+<div class="srow"><input type="search" id="q" placeholder="Chercher un set (nom ou numéro)" aria-label="Chercher un set"><button class="scanb" id="scanbtn" aria-label="Scanner un code-barres"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h4M17 4h4v3M21 17v3h-4M7 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Scanner</button></div>
 <div class="row" id="st">
 <button class="chip" data-s="all" aria-pressed="true">Tous</button>
 <button class="chip" data-s="own" aria-pressed="false">Possédés</button>
@@ -120,7 +135,13 @@ dialog .cap span{display:block;font-size:13px;color:var(--mute)}
 <p class="note" id="inst">Astuce : ajoute cette page à ton écran d'accueil (menu Partager puis « Sur l'écran d'accueil » sur iPhone, menu ⋮ puis « Installer l'application » sur Android). Elle marche ensuite sans connexion.</p>
 <p class="note">Liste, dates, prix de sortie (prix public conseillé en euros) et photos d'après <a href="https://brickset.com/sets/theme-Speed-Champions">Brickset</a>. Les sets 2027 sont annoncés, pas encore sortis. Les sachets promo (polybags) sont inclus. LEGO® est une marque du groupe LEGO, qui ne parraine pas cette page.</p>
 </main>
-<dialog id="zoom" aria-label="Photo du set"><img id="zimg" alt=""><div class="cap"><div><b id="zname"></b><span id="zinfo"></span></div><button id="close" aria-label="Fermer">×</button></div></dialog>
+<dialog id="scan" aria-label="Scanner un code-barres"><div class="vw" id="vw"><video id="vid" playsinline muted></video></div><div class="body2">
+<p id="smsg">Vise le code-barres de la boîte.</p>
+<div id="sres" hidden></div>
+<div class="srow"><input id="snum" inputmode="numeric" placeholder="Ou tape le numéro du set" aria-label="Numéro du set"><button class="chip" id="sgo">OK</button></div>
+<div class="sact"><button class="chip" id="sagain" hidden>Scanner un autre</button><button class="chip" id="sclose">Fermer</button></div>
+</div></dialog>
+<dialog id="zoom" aria-label="Photos du set"><div class="zw"><div class="zs" id="zs"></div><button class="nav" id="prev" aria-label="Photo précédente">‹</button><button class="nav" id="next" aria-label="Photo suivante">›</button></div><div class="cap"><div><b id="zname"></b><span id="zinfo"></span></div><span id="zc"></span><button id="close" aria-label="Fermer">×</button></div></dialog>
 <script>
 {
 const RAW=`75899|LaFerrari|2015-03|14.99
@@ -237,14 +258,14 @@ const RAW=`75899|LaFerrari|2015-03|14.99
 77277|Cadillac MAC-26 F1 Race Car|2027-03|29.99
 `;
 const MOIS=["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-const SETS=RAW.trim().split("\n").map(l=>{const[n,name,d,rrp]=l.split("|");const[y,m]=d.split("-").map(Number);return{n,name,y,m,rrp:rrp?Number(rrp):0}});
+const SETS=RAW.trim().split("\n").map(l=>{const[n,name,d,rrp,ean]=l.split("|");const[y,m]=d.split("-").map(Number);return{n,name,y,m,rrp:rrp?Number(rrp):0,ean:(ean||"").split(",").filter(Boolean)}});
 const BY=Object.fromEntries(SETS.map(s=>[s.n,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
 const KEY="sc-collection-v1",WKEY="sc-wish-v1";
 let state={},wish={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};wish=JSON.parse(localStorage.getItem(WKEY)||"{}")||{}}catch(e){}
-let filt={s:"all",y:"all",q:""};
+let filt={s:"all",y:"all",q:""},GAL={};
 const $=id=>document.getElementById(id);
 const years=[...new Set(SETS.map(s=>s.y))].sort((a,b)=>b-a);
 $("yr").innerHTML=`<button class="chip" data-y="all" aria-pressed="true">Toutes années</button>`+years.map(y=>`<button class="chip" data-y="${y}" aria-pressed="false">${y}</button>`).join("");
@@ -271,7 +292,7 @@ function deal(s,o){const p=parseP(o.p);if(!p||!s.rrp)return"";const d=Math.round
 function card(s){
  const o=state[s.n],w=!o&&wish[s.n],soon=(s.y*12+s.m-1)>cur;
  return `<article class="card${o?" own":w?" wish":""}" data-n="${s.n}">
-<button class="pic" aria-label="Voir la photo de ${esc(s.name)} en grand"><img loading="lazy" alt="" src="images/${s.n}.jpg"><span class="tag">${s.n}</span>${soon?'<span class="tag soon">À venir</span>':""}</button>
+<button class="pic" aria-label="Voir la photo de ${esc(s.name)} en grand"><img loading="lazy" alt="" src="images/${s.n}.jpg"><span class="tag">${s.n}</span>${GAL[s.n]>1?`<span class="cnt">${GAL[s.n]} photos</span>`:""}${soon?'<span class="tag soon">À venir</span>':""}</button>
 <div class="body"><div class="name">${esc(s.name)}</div><div class="date">Sortie : ${MOIS[s.m-1]} ${s.y}<br>Prix de sortie : ${s.rrp?fmt(s.rrp):"inconnu"}</div>
 <label class="price">Prix payé <input inputmode="decimal" placeholder="0,00" value="${o?esc(o.p||""):""}" aria-label="Prix payé pour ${esc(s.name)}"> €</label>${o?deal(s,o):""}
 <div class="acts"><button class="tog" aria-pressed="${!!o}">${o?CHECK+"Possédé":"Je l'ai"}</button><button class="wbtn" aria-pressed="${!!w}" aria-label="${w?"Retirer de":"Ajouter à"} ma liste de souhaits">${HEART}</button></div></div></article>`;
@@ -294,12 +315,22 @@ $("yr").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)ret
 $("q").addEventListener("input",e=>{filt.q=e.target.value;render()});
 $("list").addEventListener("click",e=>{
  const c=e.target.closest(".card");if(!c)return;const n=c.dataset.n,s=BY[n];
- if(e.target.closest(".pic")){const z=$("zimg");z.dataset.small=`images/${n}.jpg`;z.src=`images/large/${n}.jpg`;z.alt=s.name;$("zname").textContent=s.name;$("zinfo").textContent=`${n} · ${MOIS[s.m-1]} ${s.y}${s.rrp?" · "+fmt(s.rrp):""}`;$("zoom").showModal();return}
+ if(e.target.closest(".pic")){openZoom(s);return}
  if(e.target.closest(".wbtn")){if(wish[n])delete wish[n];else wish[n]=1;save();redraw(n);return}
  if(e.target.closest(".tog")){if(state[n])delete state[n];else{state[n]={p:""};delete wish[n]}save();redraw(n);
   if(state[n]){const i=document.querySelector(`.card[data-n="${n}"] .price input`);i&&i.focus({preventScroll:true})}}});
 $("list").addEventListener("input",e=>{if(!e.target.matches(".price input"))return;const n=e.target.closest(".card").dataset.n;if(!state[n])return;state[n].p=cleanP(e.target.value);save();stats()});
 $("list").addEventListener("change",e=>{if(e.target.matches(".price input")){const n=e.target.closest(".card").dataset.n;const c=document.querySelector(`.card[data-n="${n}"]`);const d=c.querySelector(".deal");const h=state[n]?deal(BY[n],state[n]):"";if(d)d.outerHTML=h||"";else if(h)c.querySelector(".price").insertAdjacentHTML("afterend",h)}});
+function openZoom(s){const n=s.n,k=GAL[n]||0,zs=$("zs");
+ zs.innerHTML=k?Array.from({length:k},(_,i)=>`<img alt="${esc(s.name)}, photo ${i+1}" src="images/gallery/${n}-${i+1}.jpg"${i?' loading="lazy"':""}>`).join(""):`<img alt="${esc(s.name)}" src="images/large/${n}.jpg" data-small="images/${n}.jpg">`;
+ $("zname").textContent=s.name;$("zinfo").textContent=`${n} · ${MOIS[s.m-1]} ${s.y}${s.rrp?" · "+fmt(s.rrp):""}`;
+ $("prev").hidden=$("next").hidden=k<2;$("zoom").showModal();zs.scrollLeft=0;zcount()}
+function zidx(){const zs=$("zs");return Math.round(zs.scrollLeft/Math.max(1,zs.clientWidth))}
+function zcount(){const k=$("zs").children.length;$("zc").textContent=k>1?`${zidx()+1} / ${k}`:""}
+function zgo(d){const zs=$("zs"),k=zs.children.length;const i=Math.min(k-1,Math.max(0,zidx()+d));zs.scrollTo({left:i*zs.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+$("zs").addEventListener("scroll",()=>requestAnimationFrame(zcount),{passive:true});
+$("prev").addEventListener("click",()=>zgo(-1));$("next").addEventListener("click",()=>zgo(1));
+$("zoom").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")zgo(-1);if(e.key==="ArrowRight")zgo(1)});
 $("close").addEventListener("click",()=>$("zoom").close());
 $("zoom").addEventListener("click",e=>{if(e.target===$("zoom"))$("zoom").close()});
 function exportData(){return JSON.stringify({app:"speed-champions",version:2,exported:new Date().toLocaleString("fr-FR"),count:Object.keys(state).length,owned:state,wish:Object.keys(wish)},null,2)}
@@ -316,6 +347,48 @@ $("imp").addEventListener("click",importText);
 if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("inst").style.display="block";
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();
+// ---- Scanner de code-barres ----
+const EKEY="sc-ean-v1";let learned={};try{learned=JSON.parse(localStorage.getItem(EKEY)||"{}")||{}}catch(e){}
+const eanOf=code=>{const c=String(code).replace(/\D/g,"");const alts=[c,c.replace(/^0+/,""),c.length===12?"0"+c:c];for(const s of SETS)if(s.ean.some(e=>alts.includes(e)||alts.includes(e.replace(/^0+/,""))))return s;for(const a of alts)if(learned[a]&&BY[learned[a]])return BY[learned[a]];return null};
+let stream=null,timer=null,zx=null,lastCode="";
+function stopCam(){clearInterval(timer);timer=null;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null}
+function showSet(s,code){stopCam();$("vw").hidden=true;$("sagain").hidden=false;const o=state[s.n],w=wish[s.n];
+ $("smsg").textContent=code?`Code ${code}`:"";
+ const r=$("sres");r.hidden=false;
+ r.innerHTML=`<img alt="" src="images/${s.n}.jpg"><div><div class="st ${o?"ok":"no"}">${o?"Tu l'as déjà":"Tu ne l'as pas"}</div><div><b>${s.n}</b> ${esc(s.name)}</div><div class="date">${MOIS[s.m-1]} ${s.y}${s.rrp?" · prix de sortie "+fmt(s.rrp):""}${o&&o.p?" · payé "+esc(o.p)+" €":""}${w&&!o?" · dans tes souhaits":""}</div>
+ <div class="sact" style="margin-top:8px">${o?"":`<button class="chip" data-a="own">Je l'achète</button><button class="chip" data-a="wish">${w?"Retirer des souhaits":"Ajouter aux souhaits"}</button>`}<button class="chip" data-a="see">Voir dans la liste</button></div></div>`;
+ r.dataset.n=s.n;r.dataset.code=code||""}
+function unknown(code){stopCam();$("vw").hidden=true;$("sagain").hidden=false;$("sres").hidden=true;
+ $("smsg").textContent=`Code ${code} inconnu. Tape le numéro du set (sur la boîte) pour l'associer, il sera reconnu la prochaine fois.`;$("snum").dataset.code=code;$("snum").focus()}
+function onCode(code){if(!code||code===lastCode)return;lastCode=code;if(navigator.vibrate)navigator.vibrate(80);const s=eanOf(code);s?showSet(s,code):unknown(code)}
+async function startCam(){lastCode="";$("vw").hidden=false;$("sres").hidden=true;$("sagain").hidden=true;$("smsg").textContent="Vise le code-barres de la boîte.";delete $("snum").dataset.code;
+ if(!navigator.mediaDevices?.getUserMedia){$("vw").hidden=true;$("smsg").textContent="Ce navigateur ne permet pas d'utiliser l'appareil photo. Tape le numéro du set.";return}
+ try{
+  if("BarcodeDetector"in window&&(await BarcodeDetector.getSupportedFormats()).includes("ean_13")){
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});const v=$("vid");v.srcObject=stream;await v.play();
+   const bd=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+   timer=setInterval(async()=>{try{const r=await bd.detect(v);if(r[0])onCode(r[0].rawValue)}catch(e){}},250);
+  }else{
+   if(!window.ZXing){$("smsg").textContent="Chargement du scanner…";await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+   $("smsg").textContent="Vise le code-barres de la boîte.";
+   const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+   zx=new ZXing.BrowserMultiFormatReader(hints);
+   await zx.decodeFromConstraints({video:{facingMode:"environment"}},$("vid"),(res)=>{if(res)onCode(res.getText())});
+  }
+ }catch(e){stopCam();$("vw").hidden=true;$("smsg").textContent="Impossible d'ouvrir l'appareil photo (autorisation refusée ou hors connexion). Tape le numéro du set."}}
+$("scanbtn").addEventListener("click",()=>{$("scan").showModal();startCam()});
+$("sclose").addEventListener("click",()=>$("scan").close());
+$("scan").addEventListener("close",stopCam);
+$("sagain").addEventListener("click",startCam);
+function byNum(){const v=$("snum").value.replace(/\D/g,"");const s=BY[v];if(!s){$("smsg").textContent=`Aucun set ${v||""} dans la liste.`;return}
+ const code=$("snum").dataset.code;if(code){learned[code]=s.n;try{localStorage.setItem(EKEY,JSON.stringify(learned))}catch(e){}delete $("snum").dataset.code}
+ $("snum").value="";showSet(s,code)}
+$("sgo").addEventListener("click",byNum);$("snum").addEventListener("keydown",e=>{if(e.key==="Enter")byNum()});
+$("sres").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=$("sres").dataset.n;
+ if(b.dataset.a==="own"){state[n]={p:""};delete wish[n];save();render();showSet(BY[n],$("sres").dataset.code)}
+ if(b.dataset.a==="wish"){if(wish[n])delete wish[n];else wish[n]=1;save();render();showSet(BY[n],$("sres").dataset.code)}
+ if(b.dataset.a==="see"){$("scan").close();filt={s:"all",y:"all",q:n};$("q").value=n;for(const c of $("st").children)c.setAttribute("aria-pressed",c.dataset.s==="all");for(const c of $("yr").children)c.setAttribute("aria-pressed",c.dataset.y==="all");render();document.querySelector(`.card[data-n="${n}"]`)?.scrollIntoView({block:"center"})}});
+fetch("images/gallery.json").then(r=>r.ok?r.json():{}).then(g=>{if(g&&typeof g==="object"){for(const[k,v]of Object.entries(g))if(BY[k]&&Number.isInteger(v)&&v>0&&v<30)GAL[k]=v;render()}}).catch(()=>{});
 }
 </script>
 </body>

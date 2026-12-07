@@ -1,5 +1,5 @@
 // Garde la page et les photos en cache pour qu'elle marche sans connexion.
-const CACHE = "sc-v5";
+const CACHE = "sc-v7";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-32.png", "icons/icon-512-maskable.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -23,8 +23,15 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html")));
     return;
   }
+  // Liste des galeries : réseau d'abord, pour voir les nouvelles photos.
+  if (url.pathname.endsWith("gallery.json")) {
+    e.respondWith(fetch(req).then(r => {
+      const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r;
+    }).catch(() => caches.match(req)));
+    return;
+  }
   // Photos, icônes et polices : cache d'abord, puis réseau.
-  if (url.origin === location.origin || url.host.endsWith("gstatic.com") || url.host.endsWith("googleapis.com")) {
+  if (url.origin === location.origin || url.host.endsWith("gstatic.com") || url.host.endsWith("googleapis.com") || url.host === "unpkg.com") {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return r;
