@@ -1,8 +1,8 @@
 {
-  "name": "Ma collection Speed Champions",
+  "name": "My Speed Champions collection",
   "short_name": "Speed Champions",
-  "description": "Suivi de ma collection LEGO Speed Champions",
-  "lang": "fr",
+  "description": "Track your LEGO Speed Champions collection",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

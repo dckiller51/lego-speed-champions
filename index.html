@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ma collection Speed Champions</title>
-<meta name="description" content="Suivi de ma collection LEGO Speed Champions : photos, dates et prix de sortie, sets possédés, liste de souhaits.">
+<title>My Speed Champions collection</title>
+<meta name="description" content="Track your LEGO Speed Champions collection: photos, release dates and launch prices, owned sets, wishlist. In English, French, German, Spanish and Italian.">
 <meta name="theme-color" content="#d01012">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
@@ -27,6 +27,8 @@ h1,h2,.big{font-family:"Titillium Web",system-ui,sans-serif}
 header{background:var(--redd);color:#fff;padding-top:calc(22px + env(safe-area-inset-top))}
 h1{margin:0;font-size:clamp(28px,7vw,48px);line-height:1.05;font-weight:900;text-wrap:balance}
 .sub{margin:4px 0 14px;opacity:.85;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#lang{flex:none;margin-top:6px;font:600 14px Inter,sans-serif;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.2);color:#fff;cursor:pointer}#lang option{color:#141416;background:#fff}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,42%),1fr));gap:10px;padding-bottom:20px}
 .stat{background:rgba(0,0,0,.16);border-radius:12px;padding:12px 14px}
 .stat .big{font-size:clamp(24px,3.2vw,36px);font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -101,47 +103,47 @@ dialog .cap span{display:block;font-size:13px;color:var(--mute)}
 </head>
 <body>
 <header><div class="wrap">
-<h1>Ma collection Speed Champions</h1>
-<p class="sub">Tous les sets LEGO Speed Champions, de 2015 à 2027. « Je l'ai » pour un set possédé, le cœur pour ta liste de souhaits.</p>
+<div class="top"><h1 data-t="title">Ma collection Speed Champions</h1><select id="lang" aria-label="Langue" data-ta="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option></select></div>
+<p class="sub" data-t="sub">Tous les sets LEGO Speed Champions, de 2015 à 2027. « Je l'ai » pour un set possédé, le cœur pour ta liste de souhaits.</p>
 <div class="stats">
-<div class="stat"><div class="big" id="cnt">0</div><span>sets possédés</span></div>
-<div class="stat"><div class="big" id="pct">0 %</div><span>de la collection</span></div>
-<div class="stat"><div class="big" id="spent">0 €</div><span>dépensés</span></div>
-<div class="stat"><div class="big" id="worth">0 €</div><span>valeur au prix de sortie</span></div>
+<div class="stat"><div class="big" id="cnt">0</div><span data-t="own_l">sets possédés</span></div>
+<div class="stat"><div class="big" id="pct">0 %</div><span data-t="pct_l">de la collection</span></div>
+<div class="stat"><div class="big" id="spent">0 €</div><span data-t="spent_l">dépensés</span></div>
+<div class="stat"><div class="big" id="worth">0 €</div><span data-t="worth_l">valeur au prix de sortie</span></div>
 <div class="stat"><div class="big" id="saved">0 €</div><span id="savedl">économisés</span></div>
 <div class="stat"><div class="big" id="wcnt">0</div><span id="wl">souhaits</span></div>
 </div></div>
 <div class="flag"><i id="prog" style="width:0"></i></div>
 </header>
 <div class="bar"><div class="in wrap">
-<div class="srow"><input type="search" id="q" placeholder="Chercher un set (nom ou numéro)" aria-label="Chercher un set"><button class="scanb" id="scanbtn" aria-label="Scanner un code-barres"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h4M17 4h4v3M21 17v3h-4M7 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Scanner</button></div>
+<div class="srow"><input type="search" id="q" placeholder="Chercher un set (nom ou numéro)" aria-label="Chercher un set" data-tp="search_ph" data-ta="search_al"><button class="scanb" id="scanbtn" aria-label="Scanner un code-barres" data-ta="scan_al"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h4M17 4h4v3M21 17v3h-4M7 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="scan">Scanner</span></button></div>
 <div class="row" id="st">
-<button class="chip" data-s="all" aria-pressed="true">Tous</button>
-<button class="chip" data-s="own" aria-pressed="false">Possédés</button>
-<button class="chip" data-s="miss" aria-pressed="false">À trouver</button>
-<button class="chip" data-s="wish" aria-pressed="false">Souhaits</button>
+<button class="chip" data-t="f_all" data-s="all" aria-pressed="true">Tous</button>
+<button class="chip" data-t="f_own" data-s="own" aria-pressed="false">Possédés</button>
+<button class="chip" data-t="f_miss" data-s="miss" aria-pressed="false">À trouver</button>
+<button class="chip" data-t="f_wish" data-s="wish" aria-pressed="false">Souhaits</button>
 </div>
 <div class="row" id="yr"></div>
 </div></div>
 <main id="list" class="wrap"></main>
 <main class="wrap">
-<details class="note"><summary>Sauvegarder ou transférer ma collection</summary>
-<p>Ta collection reste dans ce navigateur. Exporte-la en fichier JSON pour la garder en sécurité ou la passer sur un autre appareil, puis importe ce fichier là-bas. Sur téléphone, « Partager » ouvre le menu de partage : choisis Google Drive, un e-mail ou une messagerie pour l'envoyer à ton autre appareil.</p>
-<p><button class="chip" id="sh" hidden>Partager / Enregistrer sur Drive</button> <button class="chip" id="dl">Exporter en fichier JSON</button> <button class="chip" id="ul">Importer un fichier JSON</button><input type="file" id="ulf" accept=".json,.txt,application/json,text/plain" hidden></p>
-<p>Ou en texte : <button class="chip" id="exp">Copier ma sauvegarde</button> <button class="chip" id="imp">Importer le texte</button></p>
-<textarea id="bk" rows="3" aria-label="Sauvegarde en texte"></textarea>
+<details class="note"><summary data-t="bk_sum">Sauvegarder ou transférer ma collection</summary>
+<p data-t="bk_p1">Ta collection reste dans ce navigateur. Exporte-la en fichier JSON pour la garder en sécurité ou la passer sur un autre appareil, puis importe ce fichier là-bas. Sur téléphone, « Partager » ouvre le menu de partage : choisis Google Drive, un e-mail ou une messagerie pour l'envoyer à ton autre appareil.</p>
+<p><button class="chip" id="sh" data-t="sh" hidden>Partager / Enregistrer sur Drive</button> <button class="chip" id="dl" data-t="dl">Exporter en fichier JSON</button> <button class="chip" id="ul" data-t="ul">Importer un fichier JSON</button><input type="file" id="ulf" accept=".json,.txt,application/json,text/plain" hidden></p>
+<p><span data-t="or_text">Ou en texte :</span> <button class="chip" id="exp" data-t="exp">Copier ma sauvegarde</button> <button class="chip" id="imp" data-t="imp">Importer le texte</button></p>
+<textarea id="bk" rows="3" aria-label="Sauvegarde en texte" data-ta="bk_al"></textarea>
 <p id="bkm" role="status"></p>
 </details>
-<p class="note" id="inst">Astuce : ajoute cette page à ton écran d'accueil (menu Partager puis « Sur l'écran d'accueil » sur iPhone, menu ⋮ puis « Installer l'application » sur Android). Elle marche ensuite sans connexion.</p>
-<p class="note">Liste, dates, prix de sortie (prix public conseillé en euros) et photos d'après <a href="https://brickset.com/sets/theme-Speed-Champions">Brickset</a>. Les sets 2027 sont annoncés, pas encore sortis. Les sachets promo (polybags) sont inclus. LEGO® est une marque du groupe LEGO, qui ne parraine pas cette page.</p>
+<p class="note" id="inst" data-t="inst">Astuce : ajoute cette page à ton écran d'accueil (menu Partager puis « Sur l'écran d'accueil » sur iPhone, menu ⋮ puis « Installer l'application » sur Android). Elle marche ensuite sans connexion.</p>
+<p class="note" data-th="credit">Liste, dates, prix de sortie (prix public conseillé en euros) et photos d'après <a href="https://brickset.com/sets/theme-Speed-Champions">Brickset</a>. Les sets 2027 sont annoncés, pas encore sortis. Les sachets promo (polybags) sont inclus. LEGO® est une marque du groupe LEGO, qui ne parraine pas cette page.</p>
 </main>
-<dialog id="scan" aria-label="Scanner un code-barres"><div class="vw" id="vw"><video id="vid" playsinline muted></video></div><div class="body2">
-<p id="smsg">Vise le code-barres de la boîte.</p>
+<dialog id="scan" aria-label="Scanner un code-barres" data-ta="scan_al"><div class="vw" id="vw"><video id="vid" playsinline muted></video></div><div class="body2">
+<p id="smsg" data-t="aim">Vise le code-barres de la boîte.</p>
 <div id="sres" hidden></div>
-<div class="srow"><input id="snum" inputmode="numeric" placeholder="Ou tape le numéro du set" aria-label="Numéro du set"><button class="chip" id="sgo">OK</button></div>
-<div class="sact"><button class="chip" id="sagain" hidden>Scanner un autre</button><button class="chip" id="sclose">Fermer</button></div>
+<div class="srow"><input id="snum" inputmode="numeric" placeholder="Ou tape le numéro du set" aria-label="Numéro du set" data-tp="snum_ph" data-ta="snum_al"><button class="chip" id="sgo">OK</button></div>
+<div class="sact"><button class="chip" id="sagain" data-t="sagain" hidden>Scanner un autre</button><button class="chip" id="sclose" data-t="close">Fermer</button></div>
 </div></dialog>
-<dialog id="zoom" aria-label="Photos du set"><div class="zw"><div class="zs" id="zs"></div><button class="nav" id="prev" aria-label="Photo précédente">‹</button><button class="nav" id="next" aria-label="Photo suivante">›</button></div><div class="cap"><div><b id="zname"></b><span id="zinfo"></span></div><span id="zc"></span><button id="close" aria-label="Fermer">×</button></div></dialog>
+<dialog id="zoom" aria-label="Photos du set" data-ta="zoom_al"><div class="zw"><div class="zs" id="zs"></div><button class="nav" id="prev" aria-label="Photo précédente" data-ta="prev">‹</button><button class="nav" id="next" aria-label="Photo suivante" data-ta="next">›</button></div><div class="cap"><div><b id="zname"></b><span id="zinfo"></span></div><span id="zc"></span><button id="close" aria-label="Fermer" data-ta="close">×</button></div></dialog>
 <script>
 {
 const RAW=`75899|LaFerrari|2015-03|14.99
@@ -257,7 +259,17 @@ const RAW=`75899|LaFerrari|2015-03|14.99
 77276|Audi Revolut R26 F1 Race Car|2027-03|29.99
 77277|Cadillac MAC-26 F1 Race Car|2027-03|29.99
 `;
-const MOIS=["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const I18N={"fr":{"title":"Ma collection Speed Champions","sub":"Tous les sets LEGO Speed Champions, de 2015 à 2027. « Je l'ai » pour un set possédé, le cœur pour ta liste de souhaits.","own_l":"sets possédés","pct_l":"de la collection","spent_l":"dépensés","worth_l":"valeur au prix de sortie","saved":"économisés","paidmore":"payés en plus","wish_l":"souhaits","wish_sum":"souhaits, {v} au prix de sortie","search_ph":"Chercher un set (nom ou numéro)","search_al":"Chercher un set","scan_al":"Scanner un code-barres","scan":"Scanner","f_all":"Tous","f_own":"Possédés","f_miss":"À trouver","f_wish":"Souhaits","all_years":"Toutes années","bk_sum":"Sauvegarder ou transférer ma collection","bk_p1":"Ta collection reste dans ce navigateur. Exporte-la en fichier JSON pour la garder en sécurité ou la passer sur un autre appareil, puis importe ce fichier là-bas. Sur téléphone, « Partager » ouvre le menu de partage : choisis Google Drive, un e-mail ou une messagerie pour l'envoyer à ton autre appareil.","sh":"Partager / Enregistrer sur Drive","dl":"Exporter en fichier JSON","ul":"Importer un fichier JSON","or_text":"Ou en texte :","exp":"Copier ma sauvegarde","imp":"Importer le texte","bk_al":"Sauvegarde en texte","inst":"Astuce : ajoute cette page à ton écran d'accueil (menu Partager puis « Sur l'écran d'accueil » sur iPhone, menu ⋮ puis « Installer l'application » sur Android). Elle marche ensuite sans connexion.","credit":"Liste, dates, prix de sortie (prix public conseillé en euros) et photos d'après <a href=\"https://brickset.com/sets/theme-Speed-Champions\">Brickset</a>. Les sets 2027 sont annoncés, pas encore sortis. Les sachets promo (polybags) sont inclus. LEGO® est une marque du groupe LEGO, qui ne parraine pas cette page.","aim":"Vise le code-barres de la boîte.","snum_ph":"Ou tape le numéro du set","snum_al":"Numéro du set","sagain":"Scanner un autre","close":"Fermer","zoom_al":"Photos du set","prev":"Photo précédente","next":"Photo suivante","deal_down":"−{d} % par rapport au prix de sortie","deal_up":"+{d} % par rapport au prix de sortie","pic_al":"Voir la photo de {n} en grand","photos":"{k} photos","soon":"À venir","released":"Sortie : {d}","rrp":"Prix de sortie : {v}","unknown_p":"inconnu","paid":"Prix payé","paid_al":"Prix payé pour {n}","owned":"Possédé","have":"Je l'ai","wish_add":"Ajouter à ma liste de souhaits","wish_rm":"Retirer de ma liste de souhaits","sec":"{a} / {b} possédés","none":"Aucun set ne correspond.","photo_n":"{n}, photo {i}","exported":"Fichier exporté.","shared":"Fichier partagé.","share_fail":"Le téléphone a refusé le partage ({e}). Le fichier est enregistré dans Téléchargements : ouvre l'app Google Drive, touche + puis Importer pour l'y mettre.","copied":"Sauvegarde copiée.","copy_manual":"Copie la sauvegarde affichée ci-dessus.","imported":"Collection importée : {a} sets possédés, {b} souhaits.","unreadable":"Sauvegarde illisible.","code":"Code {c}","has":"Tu l'as déjà","hasnot":"Tu ne l'as pas","rrp_s":"prix de sortie {v}","paid_s":"payé {v}","in_wish":"dans tes souhaits","buy":"Je l'achète","wish_rm2":"Retirer des souhaits","wish_add2":"Ajouter aux souhaits","see":"Voir dans la liste","unk_code":"Code {c} inconnu. Tape le numéro du set (sur la boîte) pour l'associer, il sera reconnu la prochaine fois.","no_cam":"Ce navigateur ne permet pas d'utiliser l'appareil photo. Tape le numéro du set.","loading":"Chargement du scanner…","cam_err":"Impossible d'ouvrir l'appareil photo (autorisation refusée ou hors connexion). Tape le numéro du set.","no_set":"Aucun set {v} dans la liste.","lang":"Langue"},"en":{"title":"My Speed Champions collection","sub":"Every LEGO Speed Champions set, from 2015 to 2027. Tap “I have it” for a set you own, the heart for your wishlist.","own_l":"sets owned","pct_l":"of the collection","spent_l":"spent","worth_l":"value at launch price","saved":"saved","paidmore":"paid extra","wish_l":"wishes","wish_sum":"wishes, {v} at launch price","search_ph":"Search a set (name or number)","search_al":"Search a set","scan_al":"Scan a barcode","scan":"Scan","f_all":"All","f_own":"Owned","f_miss":"Missing","f_wish":"Wishlist","all_years":"All years","bk_sum":"Back up or transfer my collection","bk_p1":"Your collection stays in this browser. Export it as a JSON file to keep it safe or move it to another device, then import that file there. On a phone, “Share” opens the share menu: pick Google Drive, email or a messaging app to send it to your other device.","sh":"Share / Save to Drive","dl":"Export as JSON file","ul":"Import a JSON file","or_text":"Or as text:","exp":"Copy my backup","imp":"Import the text","bk_al":"Backup as text","inst":"Tip: add this page to your home screen (Share menu then “Add to Home Screen” on iPhone, ⋮ menu then “Install app” on Android). It then works offline.","credit":"List, dates, launch prices (recommended retail price in euros) and photos from <a href=\"https://brickset.com/sets/theme-Speed-Champions\">Brickset</a>. 2027 sets are announced, not yet released. Promo polybags are included. LEGO® is a trademark of the LEGO Group, which does not sponsor this page.","aim":"Point at the barcode on the box.","snum_ph":"Or type the set number","snum_al":"Set number","sagain":"Scan another","close":"Close","zoom_al":"Set photos","prev":"Previous photo","next":"Next photo","deal_down":"−{d}% vs launch price","deal_up":"+{d}% vs launch price","pic_al":"View {n} photo full size","photos":"{k} photos","soon":"Coming soon","released":"Release: {d}","rrp":"Launch price: {v}","unknown_p":"unknown","paid":"Price paid","paid_al":"Price paid for {n}","owned":"Owned","have":"I have it","wish_add":"Add to my wishlist","wish_rm":"Remove from my wishlist","sec":"{a} / {b} owned","none":"No set matches.","photo_n":"{n}, photo {i}","exported":"File exported.","shared":"File shared.","share_fail":"Your phone refused to share ({e}). The file was saved to Downloads: open the Google Drive app, tap + then Upload to put it there.","copied":"Backup copied.","copy_manual":"Copy the backup shown above.","imported":"Collection imported: {a} sets owned, {b} wishes.","unreadable":"Unreadable backup.","code":"Code {c}","has":"You already have it","hasnot":"You don't have it","rrp_s":"launch price {v}","paid_s":"paid {v}","in_wish":"on your wishlist","buy":"I'm buying it","wish_rm2":"Remove from wishlist","wish_add2":"Add to wishlist","see":"Show in the list","unk_code":"Unknown code {c}. Type the set number (on the box) to link it; it will be recognised next time.","no_cam":"This browser can't use the camera. Type the set number.","loading":"Loading the scanner…","cam_err":"Couldn't open the camera (permission denied or offline). Type the set number.","no_set":"No set {v} in the list.","lang":"Language"},"de":{"title":"Meine Speed Champions Sammlung","sub":"Alle LEGO Speed Champions Sets von 2015 bis 2027. „Hab ich“ für Sets, die du besitzt, das Herz für deine Wunschliste.","own_l":"Sets im Besitz","pct_l":"der Sammlung","spent_l":"ausgegeben","worth_l":"Wert zum Startpreis","saved":"gespart","paidmore":"mehr bezahlt","wish_l":"Wünsche","wish_sum":"Wünsche, {v} zum Startpreis","search_ph":"Set suchen (Name oder Nummer)","search_al":"Set suchen","scan_al":"Barcode scannen","scan":"Scannen","f_all":"Alle","f_own":"Im Besitz","f_miss":"Fehlen noch","f_wish":"Wunschliste","all_years":"Alle Jahre","bk_sum":"Sammlung sichern oder übertragen","bk_p1":"Deine Sammlung bleibt in diesem Browser. Exportiere sie als JSON-Datei, um sie zu sichern oder auf ein anderes Gerät zu bringen, und importiere die Datei dort. Auf dem Handy öffnet „Teilen“ das Teilen-Menü: Wähle Google Drive, E-Mail oder einen Messenger, um sie an dein anderes Gerät zu schicken.","sh":"Teilen / In Drive speichern","dl":"Als JSON-Datei exportieren","ul":"JSON-Datei importieren","or_text":"Oder als Text:","exp":"Sicherung kopieren","imp":"Text importieren","bk_al":"Sicherung als Text","inst":"Tipp: Füge diese Seite zum Startbildschirm hinzu (Teilen-Menü, dann „Zum Home-Bildschirm“ auf dem iPhone, Menü ⋮, dann „App installieren“ auf Android). Sie funktioniert dann auch offline.","credit":"Liste, Daten, Startpreise (unverbindliche Preisempfehlung in Euro) und Fotos von <a href=\"https://brickset.com/sets/theme-Speed-Champions\">Brickset</a>. Die Sets von 2027 sind angekündigt, aber noch nicht erschienen. Werbe-Polybags sind enthalten. LEGO® ist eine Marke der LEGO Gruppe, die diese Seite nicht sponsert.","aim":"Richte die Kamera auf den Barcode der Schachtel.","snum_ph":"Oder Setnummer eingeben","snum_al":"Setnummer","sagain":"Weiteres scannen","close":"Schließen","zoom_al":"Set-Fotos","prev":"Vorheriges Foto","next":"Nächstes Foto","deal_down":"−{d} % gegenüber dem Startpreis","deal_up":"+{d} % gegenüber dem Startpreis","pic_al":"Foto von {n} groß anzeigen","photos":"{k} Fotos","soon":"Demnächst","released":"Erscheinung: {d}","rrp":"Startpreis: {v}","unknown_p":"unbekannt","paid":"Bezahlt","paid_al":"Bezahlter Preis für {n}","owned":"Im Besitz","have":"Hab ich","wish_add":"Zur Wunschliste hinzufügen","wish_rm":"Von der Wunschliste entfernen","sec":"{a} / {b} im Besitz","none":"Kein passendes Set.","photo_n":"{n}, Foto {i}","exported":"Datei exportiert.","shared":"Datei geteilt.","share_fail":"Dein Handy hat das Teilen abgelehnt ({e}). Die Datei liegt in „Downloads“: Öffne die Google-Drive-App, tippe auf + und dann auf Hochladen.","copied":"Sicherung kopiert.","copy_manual":"Kopiere die oben angezeigte Sicherung.","imported":"Sammlung importiert: {a} Sets im Besitz, {b} Wünsche.","unreadable":"Sicherung nicht lesbar.","code":"Code {c}","has":"Hast du schon","hasnot":"Hast du noch nicht","rrp_s":"Startpreis {v}","paid_s":"bezahlt {v}","in_wish":"auf deiner Wunschliste","buy":"Ich kaufe es","wish_rm2":"Von Wunschliste entfernen","wish_add2":"Auf die Wunschliste","see":"In der Liste zeigen","unk_code":"Unbekannter Code {c}. Gib die Setnummer (auf der Schachtel) ein, um ihn zuzuordnen. Beim nächsten Mal wird er erkannt.","no_cam":"Dieser Browser kann die Kamera nicht nutzen. Gib die Setnummer ein.","loading":"Scanner wird geladen…","cam_err":"Kamera konnte nicht geöffnet werden (keine Berechtigung oder offline). Gib die Setnummer ein.","no_set":"Kein Set {v} in der Liste.","lang":"Sprache"},"es":{"title":"Mi colección Speed Champions","sub":"Todos los sets LEGO Speed Champions, de 2015 a 2027. «Lo tengo» para un set que tienes, el corazón para tu lista de deseos.","own_l":"sets que tienes","pct_l":"de la colección","spent_l":"gastados","worth_l":"valor a precio de lanzamiento","saved":"ahorrados","paidmore":"pagados de más","wish_l":"deseos","wish_sum":"deseos, {v} a precio de lanzamiento","search_ph":"Buscar un set (nombre o número)","search_al":"Buscar un set","scan_al":"Escanear un código de barras","scan":"Escanear","f_all":"Todos","f_own":"Tengo","f_miss":"Me faltan","f_wish":"Deseos","all_years":"Todos los años","bk_sum":"Guardar o transferir mi colección","bk_p1":"Tu colección se queda en este navegador. Expórtala como archivo JSON para guardarla o pasarla a otro dispositivo, y luego importa ese archivo allí. En el móvil, «Compartir» abre el menú de compartir: elige Google Drive, correo o una app de mensajería para enviarla a tu otro dispositivo.","sh":"Compartir / Guardar en Drive","dl":"Exportar como archivo JSON","ul":"Importar un archivo JSON","or_text":"O como texto:","exp":"Copiar mi copia de seguridad","imp":"Importar el texto","bk_al":"Copia de seguridad en texto","inst":"Consejo: añade esta página a tu pantalla de inicio (menú Compartir y luego «Añadir a pantalla de inicio» en iPhone, menú ⋮ y luego «Instalar aplicación» en Android). Después funciona sin conexión.","credit":"Lista, fechas, precios de lanzamiento (precio recomendado en euros) y fotos de <a href=\"https://brickset.com/sets/theme-Speed-Champions\">Brickset</a>. Los sets de 2027 están anunciados, aún no a la venta. Se incluyen las bolsas promocionales (polybags). LEGO® es una marca del Grupo LEGO, que no patrocina esta página.","aim":"Apunta al código de barras de la caja.","snum_ph":"O escribe el número del set","snum_al":"Número del set","sagain":"Escanear otro","close":"Cerrar","zoom_al":"Fotos del set","prev":"Foto anterior","next":"Foto siguiente","deal_down":"−{d} % respecto al precio de lanzamiento","deal_up":"+{d} % respecto al precio de lanzamiento","pic_al":"Ver la foto de {n} en grande","photos":"{k} fotos","soon":"Próximamente","released":"Lanzamiento: {d}","rrp":"Precio de lanzamiento: {v}","unknown_p":"desconocido","paid":"Pagado","paid_al":"Precio pagado por {n}","owned":"Lo tengo","have":"Lo tengo","wish_add":"Añadir a mi lista de deseos","wish_rm":"Quitar de mi lista de deseos","sec":"{a} / {b} en mi colección","none":"Ningún set coincide.","photo_n":"{n}, foto {i}","exported":"Archivo exportado.","shared":"Archivo compartido.","share_fail":"El móvil rechazó compartir ({e}). El archivo se guardó en Descargas: abre la app Google Drive, toca + y luego Subir.","copied":"Copia de seguridad copiada.","copy_manual":"Copia la copia de seguridad que aparece arriba.","imported":"Colección importada: {a} sets, {b} deseos.","unreadable":"Copia de seguridad ilegible.","code":"Código {c}","has":"Ya lo tienes","hasnot":"No lo tienes","rrp_s":"precio de lanzamiento {v}","paid_s":"pagado {v}","in_wish":"en tus deseos","buy":"Lo compro","wish_rm2":"Quitar de deseos","wish_add2":"Añadir a deseos","see":"Ver en la lista","unk_code":"Código {c} desconocido. Escribe el número del set (en la caja) para asociarlo; la próxima vez se reconocerá.","no_cam":"Este navegador no puede usar la cámara. Escribe el número del set.","loading":"Cargando el escáner…","cam_err":"No se pudo abrir la cámara (permiso denegado o sin conexión). Escribe el número del set.","no_set":"Ningún set {v} en la lista.","lang":"Idioma"},"it":{"title":"La mia collezione Speed Champions","sub":"Tutti i set LEGO Speed Champions, dal 2015 al 2027. «Ce l'ho» per un set che possiedi, il cuore per la tua lista dei desideri.","own_l":"set posseduti","pct_l":"della collezione","spent_l":"spesi","worth_l":"valore al prezzo di lancio","saved":"risparmiati","paidmore":"pagati in più","wish_l":"desideri","wish_sum":"desideri, {v} al prezzo di lancio","search_ph":"Cerca un set (nome o numero)","search_al":"Cerca un set","scan_al":"Scansiona un codice a barre","scan":"Scansiona","f_all":"Tutti","f_own":"Posseduti","f_miss":"Mancanti","f_wish":"Desideri","all_years":"Tutti gli anni","bk_sum":"Salva o trasferisci la mia collezione","bk_p1":"La tua collezione resta in questo browser. Esportala come file JSON per tenerla al sicuro o passarla a un altro dispositivo, poi importa il file lì. Sul telefono, «Condividi» apre il menu di condivisione: scegli Google Drive, l'e-mail o un'app di messaggi per inviarla all'altro dispositivo.","sh":"Condividi / Salva su Drive","dl":"Esporta come file JSON","ul":"Importa un file JSON","or_text":"Oppure come testo:","exp":"Copia il mio backup","imp":"Importa il testo","bk_al":"Backup come testo","inst":"Suggerimento: aggiungi questa pagina alla schermata Home (menu Condividi poi «Aggiungi alla schermata Home» su iPhone, menu ⋮ poi «Installa app» su Android). Poi funziona anche offline.","credit":"Elenco, date, prezzi di lancio (prezzo consigliato in euro) e foto da <a href=\"https://brickset.com/sets/theme-Speed-Champions\">Brickset</a>. I set del 2027 sono annunciati, non ancora usciti. Sono incluse le bustine promozionali (polybag). LEGO® è un marchio del Gruppo LEGO, che non sponsorizza questa pagina.","aim":"Inquadra il codice a barre della scatola.","snum_ph":"Oppure scrivi il numero del set","snum_al":"Numero del set","sagain":"Scansiona un altro","close":"Chiudi","zoom_al":"Foto del set","prev":"Foto precedente","next":"Foto successiva","deal_down":"−{d}% rispetto al prezzo di lancio","deal_up":"+{d}% rispetto al prezzo di lancio","pic_al":"Vedi la foto di {n} in grande","photos":"{k} foto","soon":"In arrivo","released":"Uscita: {d}","rrp":"Prezzo di lancio: {v}","unknown_p":"sconosciuto","paid":"Pagato","paid_al":"Prezzo pagato per {n}","owned":"Posseduto","have":"Ce l'ho","wish_add":"Aggiungi alla lista dei desideri","wish_rm":"Rimuovi dalla lista dei desideri","sec":"{a} / {b} posseduti","none":"Nessun set corrisponde.","photo_n":"{n}, foto {i}","exported":"File esportato.","shared":"File condiviso.","share_fail":"Il telefono ha rifiutato la condivisione ({e}). Il file è stato salvato in Download: apri l'app Google Drive, tocca + poi Carica.","copied":"Backup copiato.","copy_manual":"Copia il backup mostrato qui sopra.","imported":"Collezione importata: {a} set posseduti, {b} desideri.","unreadable":"Backup illeggibile.","code":"Codice {c}","has":"Ce l'hai già","hasnot":"Non ce l'hai","rrp_s":"prezzo di lancio {v}","paid_s":"pagato {v}","in_wish":"nei tuoi desideri","buy":"Lo compro","wish_rm2":"Togli dai desideri","wish_add2":"Aggiungi ai desideri","see":"Vedi nella lista","unk_code":"Codice {c} sconosciuto. Scrivi il numero del set (sulla scatola) per associarlo: la prossima volta sarà riconosciuto.","no_cam":"Questo browser non può usare la fotocamera. Scrivi il numero del set.","loading":"Caricamento dello scanner…","cam_err":"Impossibile aprire la fotocamera (permesso negato o offline). Scrivi il numero del set.","no_set":"Nessun set {v} nella lista.","lang":"Lingua"}};
+const LOCS={fr:"fr-FR",en:"en-GB",de:"de-DE",es:"es-ES",it:"it-IT"};
+let L=(()=>{try{const v=localStorage.getItem("sc-lang");if(LOCS[v])return v}catch(e){}for(const l of navigator.languages||[navigator.language||""]){const k=String(l).slice(0,2).toLowerCase();if(LOCS[k])return k}return"en"})();
+const t=(k,v={})=>String(I18N[L][k]??I18N.fr[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
+const mon=s=>new Date(s.y,s.m-1,1).toLocaleDateString(LOCS[L],{month:"short",year:"numeric"});
+function applyLang(){document.documentElement.lang=L;document.title=t("title");
+ document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
+ document.querySelectorAll("[data-th]").forEach(e=>{e.innerHTML=t(e.dataset.th)});
+ document.querySelectorAll("[data-tp]").forEach(e=>{e.placeholder=t(e.dataset.tp)});
+ document.querySelectorAll("[data-ta]").forEach(e=>{e.setAttribute("aria-label",t(e.dataset.ta))});
+ const yb=document.querySelector('#yr [data-y="all"]');if(yb)yb.textContent=t("all_years");document.getElementById("lang").value=L}
 const SETS=RAW.trim().split("\n").map(l=>{const[n,name,d,rrp,ean]=l.split("|");const[y,m]=d.split("-").map(Number);return{n,name,y,m,rrp:rrp?Number(rrp):0,ean:(ean||"").split(",").filter(Boolean)}});
 const BY=Object.fromEntries(SETS.map(s=>[s.n,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -268,34 +280,34 @@ try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};wish=JSON.parse(localS
 let filt={s:"all",y:"all",q:""},GAL={};
 const $=id=>document.getElementById(id);
 const years=[...new Set(SETS.map(s=>s.y))].sort((a,b)=>b-a);
-$("yr").innerHTML=`<button class="chip" data-y="all" aria-pressed="true">Toutes années</button>`+years.map(y=>`<button class="chip" data-y="${y}" aria-pressed="false">${y}</button>`).join("");
+$("yr").innerHTML=`<button class="chip" data-y="all" aria-pressed="true">${t("all_years")}</button>`+years.map(y=>`<button class="chip" data-y="${y}" aria-pressed="false">${y}</button>`).join("");
 const parseP=v=>{const x=parseFloat(String(v).replace(",",".").replace(/[^\d.]/g,""));return isFinite(x)?x:0};
-const fmt=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2})+" €";
+const fmt=x=>x.toLocaleString(LOCS[L],{style:"currency",currency:"EUR",minimumFractionDigits:x%1?2:0,maximumFractionDigits:2});
 const cleanP=v=>String(v||"").replace(/[^\d.,]/g,"").slice(0,9);
 function stats(){
  const own=SETS.filter(s=>state[s.n]),tot=SETS.length;
  $("cnt").innerHTML=`${own.length} <small>/ ${tot}</small>`;
- const p=Math.round(own.length/tot*100);$("pct").textContent=p+" %";$("prog").style.width=p+"%";
+ const p=Math.round(own.length/tot*100);$("pct").textContent=(p/100).toLocaleString(LOCS[L],{style:"percent"});$("prog").style.width=p+"%";
  $("spent").textContent=fmt(own.reduce((a,s)=>a+parseP(state[s.n].p),0));
  $("worth").textContent=fmt(own.reduce((a,s)=>a+s.rrp,0));
  const paid=own.filter(s=>parseP(state[s.n].p)>0&&s.rrp);
  const sv=paid.reduce((a,s)=>a+s.rrp-parseP(state[s.n].p),0),base=paid.reduce((a,s)=>a+s.rrp,0);
  $("saved").textContent=fmt(Math.abs(sv));
- $("savedl").textContent=paid.length?(sv>=0?"économisés":"payés en plus")+` (${Math.round(Math.abs(sv)/base*100)} %)`:"économisés";
+ $("savedl").textContent=paid.length?(sv>=0?t("saved"):t("paidmore"))+` (${Math.round(Math.abs(sv)/base*100)} %)`:t("saved");
  const w=SETS.filter(s=>wish[s.n]&&!state[s.n]);
- $("wcnt").textContent=w.length;$("wl").textContent=w.length?`souhaits, ${fmt(w.reduce((a,s)=>a+s.rrp,0))} au prix de sortie`:"souhaits";
+ $("wcnt").textContent=w.length;$("wl").textContent=w.length?t("wish_sum",{v:fmt(w.reduce((a,s)=>a+s.rrp,0))}):t("wish_l");
 }
 const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
 const HEART='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
 function deal(s,o){const p=parseP(o.p);if(!p||!s.rrp)return"";const d=Math.round((1-p/s.rrp)*100);
- return d>=0?`<div class="deal">−${d} % par rapport au prix de sortie</div>`:`<div class="deal up">+${-d} % par rapport au prix de sortie</div>`}
+ return `<div class="deal${d>=0?"":" up"}">${t(d>=0?"deal_down":"deal_up",{d:Math.abs(d)})}</div>`}
 function card(s){
  const o=state[s.n],w=!o&&wish[s.n],soon=(s.y*12+s.m-1)>cur;
  return `<article class="card${o?" own":w?" wish":""}" data-n="${s.n}">
-<button class="pic" aria-label="Voir la photo de ${esc(s.name)} en grand"><img loading="lazy" alt="" src="images/${s.n}.jpg"><span class="tag">${s.n}</span>${GAL[s.n]>1?`<span class="cnt">${GAL[s.n]} photos</span>`:""}${soon?'<span class="tag soon">À venir</span>':""}</button>
-<div class="body"><div class="name">${esc(s.name)}</div><div class="date">Sortie : ${MOIS[s.m-1]} ${s.y}<br>Prix de sortie : ${s.rrp?fmt(s.rrp):"inconnu"}</div>
-<label class="price">Prix payé <input inputmode="decimal" placeholder="0,00" value="${o?esc(o.p||""):""}" aria-label="Prix payé pour ${esc(s.name)}"> €</label>${o?deal(s,o):""}
-<div class="acts"><button class="tog" aria-pressed="${!!o}">${o?CHECK+"Possédé":"Je l'ai"}</button><button class="wbtn" aria-pressed="${!!w}" aria-label="${w?"Retirer de":"Ajouter à"} ma liste de souhaits">${HEART}</button></div></div></article>`;
+<button class="pic" aria-label="${t("pic_al",{n:esc(s.name)})}"><img loading="lazy" alt="" src="images/${s.n}.jpg"><span class="tag">${s.n}</span>${GAL[s.n]>1?`<span class="cnt">${t("photos",{k:GAL[s.n]})}</span>`:""}${soon?`<span class="tag soon">${t("soon")}</span>`:""}</button>
+<div class="body"><div class="name">${esc(s.name)}</div><div class="date">${t("released",{d:mon(s)})}<br>${t("rrp",{v:s.rrp?fmt(s.rrp):t("unknown_p")})}</div>
+<label class="price">${t("paid")} <input inputmode="decimal" placeholder="${(0).toLocaleString(LOCS[L],{minimumFractionDigits:2})}" value="${o?esc(o.p||""):""}" aria-label="${t("paid_al",{n:esc(s.name)})}"> €</label>${o?deal(s,o):""}
+<div class="acts"><button class="tog" aria-pressed="${!!o}">${o?CHECK+t("owned"):t("have")}</button><button class="wbtn" aria-pressed="${!!w}" aria-label="${t(w?"wish_rm":"wish_add")}">${HEART}</button></div></div></article>`;
 }
 function match(s){const q=filt.q.trim().toLowerCase();
  if(filt.s==="own"&&!state[s.n])return false;if(filt.s==="miss"&&state[s.n])return false;if(filt.s==="wish"&&!(wish[s.n]&&!state[s.n]))return false;
@@ -304,7 +316,7 @@ function render(){
  const list=SETS.filter(match);
  $("list").innerHTML=years.map(y=>{const g=list.filter(s=>s.y===y).sort((a,b)=>a.m-b.m||a.n.localeCompare(b.n));if(!g.length)return"";
   const all=SETS.filter(s=>s.y===y),ow=all.filter(s=>state[s.n]).length;
-  return `<section><h2>${y}<small>${ow} / ${all.length} possédés</small></h2><div class="grid">${g.map(card).join("")}</div></section>`}).join("")||`<p class="empty">Aucun set ne correspond.</p>`;
+  return `<section><h2>${y}<small>${t("sec",{a:ow,b:all.length})}</small></h2><div class="grid">${g.map(card).join("")}</div></section>`}).join("")||`<p class="empty">${t("none")}</p>`;
  stats();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(WKEY,JSON.stringify(wish))}catch(e){}}
@@ -322,8 +334,8 @@ $("list").addEventListener("click",e=>{
 $("list").addEventListener("input",e=>{if(!e.target.matches(".price input"))return;const n=e.target.closest(".card").dataset.n;if(!state[n])return;state[n].p=cleanP(e.target.value);save();stats()});
 $("list").addEventListener("change",e=>{if(e.target.matches(".price input")){const n=e.target.closest(".card").dataset.n;const c=document.querySelector(`.card[data-n="${n}"]`);const d=c.querySelector(".deal");const h=state[n]?deal(BY[n],state[n]):"";if(d)d.outerHTML=h||"";else if(h)c.querySelector(".price").insertAdjacentHTML("afterend",h)}});
 function openZoom(s){const n=s.n,k=GAL[n]||0,zs=$("zs");
- zs.innerHTML=k?Array.from({length:k},(_,i)=>`<img alt="${esc(s.name)}, photo ${i+1}" src="images/gallery/${n}-${i+1}.jpg"${i?' loading="lazy"':""}>`).join(""):`<img alt="${esc(s.name)}" src="images/large/${n}.jpg" data-small="images/${n}.jpg">`;
- $("zname").textContent=s.name;$("zinfo").textContent=`${n} · ${MOIS[s.m-1]} ${s.y}${s.rrp?" · "+fmt(s.rrp):""}`;
+ zs.innerHTML=k?Array.from({length:k},(_,i)=>`<img alt="${t("photo_n",{n:esc(s.name),i:i+1})}" src="images/gallery/${n}-${i+1}.jpg"${i?' loading="lazy"':""}>`).join(""):`<img alt="${esc(s.name)}" src="images/large/${n}.jpg" data-small="images/${n}.jpg">`;
+ $("zname").textContent=s.name;$("zinfo").textContent=`${n} · ${mon(s)}${s.rrp?" · "+fmt(s.rrp):""}`;
  $("prev").hidden=$("next").hidden=k<2;$("zoom").showModal();zs.scrollLeft=0;zcount()}
 function zidx(){const zs=$("zs");return Math.round(zs.scrollLeft/Math.max(1,zs.clientWidth))}
 function zcount(){const k=$("zs").children.length;$("zc").textContent=k>1?`${zidx()+1} / ${k}`:""}
@@ -333,23 +345,25 @@ $("prev").addEventListener("click",()=>zgo(-1));$("next").addEventListener("clic
 $("zoom").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")zgo(-1);if(e.key==="ArrowRight")zgo(1)});
 $("close").addEventListener("click",()=>$("zoom").close());
 $("zoom").addEventListener("click",e=>{if(e.target===$("zoom"))$("zoom").close()});
-function exportData(){return JSON.stringify({app:"speed-champions",version:2,exported:new Date().toLocaleString("fr-FR"),count:Object.keys(state).length,owned:state,wish:Object.keys(wish)},null,2)}
-$("dl").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportData()],{type:"application/json"}));const d=new Date();a.download=`collection-speed-champions-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$("bkm").textContent="Fichier exporté."});
+function exportData(){return JSON.stringify({app:"speed-champions",version:2,exported:new Date().toISOString(),count:Object.keys(state).length,owned:state,wish:Object.keys(wish)},null,2)}
+$("dl").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportData()],{type:"application/json"}));const d=new Date();a.download=`collection-speed-champions-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$("bkm").textContent=t("exported")});
 $("ul").addEventListener("click",()=>$("ulf").click());
 $("ulf").addEventListener("change",async()=>{const f=$("ulf").files[0];$("ulf").value="";if(!f)return;$("bk").value=await f.text();importText()});
 {const fname=()=>{const d=new Date();return`collection-speed-champions-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`};
 const mk=()=>new File([exportData()],fname().replace(/\.json$/,".txt"),{type:"text/plain"});
 try{if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[mk()]}))$("sh").hidden=false}catch(e){}
-$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:"Ma collection Speed Champions"});$("bkm").textContent="Fichier partagé."}catch(e){if(e.name!=="AbortError"){$("dl").click();$("bkm").textContent="Le téléphone a refusé le partage ("+e.name+"). Le fichier est enregistré dans Téléchargements : ouvre l'app Google Drive, touche + puis Importer pour l'y mettre."}}})}
-$("exp").addEventListener("click",async()=>{const v=exportData();$("bk").value=v;try{await navigator.clipboard.writeText(v);$("bkm").textContent="Sauvegarde copiée."}catch(e){$("bkm").textContent="Copie la sauvegarde affichée ci-dessus."}});
+$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:t("title")});$("bkm").textContent=t("shared")}catch(e){if(e.name!=="AbortError"){$("dl").click();$("bkm").textContent=t("share_fail",{e:e.name})}}})}
+$("exp").addEventListener("click",async()=>{const v=exportData();$("bk").value=v;try{await navigator.clipboard.writeText(v);$("bkm").textContent=t("copied")}catch(e){$("bkm").textContent=t("copy_manual")}});
 function importText(){try{const o=JSON.parse($("bk").value);if(!o||typeof o.owned!=="object")throw 0;
  const m={};for(const[k,v]of Object.entries(o.owned))if(BY[k])m[k]={p:cleanP(v&&v.p)};
  const w={};if(Array.isArray(o.wish))for(const k of o.wish)if(BY[k]&&!m[k])w[k]=1;
- state=m;wish=w;save();render();$("bkm").textContent=`Collection importée : ${Object.keys(m).length} sets possédés, ${Object.keys(w).length} souhaits.`}
- catch(e){$("bkm").textContent="Sauvegarde illisible."}}
+ state=m;wish=w;save();render();$("bkm").textContent=t("imported",{a:Object.keys(m).length,b:Object.keys(w).length})}
+ catch(e){$("bkm").textContent=t("unreadable")}}
 $("imp").addEventListener("click",importText);
 if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("inst").style.display="block";
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+applyLang();
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("sc-lang",L)}catch(x){}applyLang();render()});
 render();
 // ---- Scanner de code-barres ----
 const EKEY="sc-ean-v1";let learned={};try{learned=JSON.parse(localStorage.getItem(EKEY)||"{}")||{}}catch(e){}
@@ -357,34 +371,34 @@ const eanOf=code=>{const c=String(code).replace(/\D/g,"");const alts=[c,c.replac
 let stream=null,timer=null,zx=null,lastCode="";
 function stopCam(){clearInterval(timer);timer=null;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null}
 function showSet(s,code){stopCam();$("vw").hidden=true;$("sagain").hidden=false;const o=state[s.n],w=wish[s.n];
- $("smsg").textContent=code?`Code ${code}`:"";
+ $("smsg").textContent=code?t("code",{c:code}):"";
  const r=$("sres");r.hidden=false;
- r.innerHTML=`<img alt="" src="images/${s.n}.jpg"><div><div class="st ${o?"ok":"no"}">${o?"Tu l'as déjà":"Tu ne l'as pas"}</div><div><b>${s.n}</b> ${esc(s.name)}</div><div class="date">${MOIS[s.m-1]} ${s.y}${s.rrp?" · prix de sortie "+fmt(s.rrp):""}${o&&o.p?" · payé "+esc(o.p)+" €":""}${w&&!o?" · dans tes souhaits":""}</div>
- <div class="sact" style="margin-top:8px">${o?"":`<button class="chip" data-a="own">Je l'achète</button><button class="chip" data-a="wish">${w?"Retirer des souhaits":"Ajouter aux souhaits"}</button>`}<button class="chip" data-a="see">Voir dans la liste</button></div></div>`;
+ r.innerHTML=`<img alt="" src="images/${s.n}.jpg"><div><div class="st ${o?"ok":"no"}">${t(o?"has":"hasnot")}</div><div><b>${s.n}</b> ${esc(s.name)}</div><div class="date">${mon(s)}${s.rrp?" · "+t("rrp_s",{v:fmt(s.rrp)}):""}${o&&o.p?" · "+t("paid_s",{v:fmt(parseP(o.p))}):""}${w&&!o?" · "+t("in_wish"):""}</div>
+ <div class="sact" style="margin-top:8px">${o?"":`<button class="chip" data-a="own">${t("buy")}</button><button class="chip" data-a="wish">${t(w?"wish_rm2":"wish_add2")}</button>`}<button class="chip" data-a="see">${t("see")}</button></div></div>`;
  r.dataset.n=s.n;r.dataset.code=code||""}
 function unknown(code){stopCam();$("vw").hidden=true;$("sagain").hidden=false;$("sres").hidden=true;
- $("smsg").textContent=`Code ${code} inconnu. Tape le numéro du set (sur la boîte) pour l'associer, il sera reconnu la prochaine fois.`;$("snum").dataset.code=code;$("snum").focus()}
+ $("smsg").textContent=t("unk_code",{c:code});$("snum").dataset.code=code;$("snum").focus()}
 function onCode(code){if(!code||code===lastCode)return;lastCode=code;if(navigator.vibrate)navigator.vibrate(80);const s=eanOf(code);s?showSet(s,code):unknown(code)}
-async function startCam(){lastCode="";$("vw").hidden=false;$("sres").hidden=true;$("sagain").hidden=true;$("smsg").textContent="Vise le code-barres de la boîte.";delete $("snum").dataset.code;
- if(!navigator.mediaDevices?.getUserMedia){$("vw").hidden=true;$("smsg").textContent="Ce navigateur ne permet pas d'utiliser l'appareil photo. Tape le numéro du set.";return}
+async function startCam(){lastCode="";$("vw").hidden=false;$("sres").hidden=true;$("sagain").hidden=true;$("smsg").textContent=t("aim");delete $("snum").dataset.code;
+ if(!navigator.mediaDevices?.getUserMedia){$("vw").hidden=true;$("smsg").textContent=t("no_cam");return}
  try{
   if("BarcodeDetector"in window&&(await BarcodeDetector.getSupportedFormats()).includes("ean_13")){
    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});const v=$("vid");v.srcObject=stream;await v.play();
    const bd=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
    timer=setInterval(async()=>{try{const r=await bd.detect(v);if(r[0])onCode(r[0].rawValue)}catch(e){}},250);
   }else{
-   if(!window.ZXing){$("smsg").textContent="Chargement du scanner…";await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
-   $("smsg").textContent="Vise le code-barres de la boîte.";
+   if(!window.ZXing){$("smsg").textContent=t("loading");await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+   $("smsg").textContent=t("aim");
    const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
    zx=new ZXing.BrowserMultiFormatReader(hints);
    await zx.decodeFromConstraints({video:{facingMode:"environment"}},$("vid"),(res)=>{if(res)onCode(res.getText())});
   }
- }catch(e){stopCam();$("vw").hidden=true;$("smsg").textContent="Impossible d'ouvrir l'appareil photo (autorisation refusée ou hors connexion). Tape le numéro du set."}}
+ }catch(e){stopCam();$("vw").hidden=true;$("smsg").textContent=t("cam_err")}}
 $("scanbtn").addEventListener("click",()=>{$("scan").showModal();startCam()});
 $("sclose").addEventListener("click",()=>$("scan").close());
 $("scan").addEventListener("close",stopCam);
 $("sagain").addEventListener("click",startCam);
-function byNum(){const v=$("snum").value.replace(/\D/g,"");const s=BY[v];if(!s){$("smsg").textContent=`Aucun set ${v||""} dans la liste.`;return}
+function byNum(){const v=$("snum").value.replace(/\D/g,"");const s=BY[v];if(!s){$("smsg").textContent=t("no_set",{v:v||""});return}
  const code=$("snum").dataset.code;if(code){learned[code]=s.n;try{localStorage.setItem(EKEY,JSON.stringify(learned))}catch(e){}delete $("snum").dataset.code}
  $("snum").value="";showSet(s,code)}
 $("sgo").addEventListener("click",byNum);$("snum").addEventListener("keydown",e=>{if(e.key==="Enter")byNum()});
