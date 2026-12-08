@@ -339,8 +339,8 @@ $("ul").addEventListener("click",()=>$("ulf").click());
 $("ulf").addEventListener("change",async()=>{const f=$("ulf").files[0];$("ulf").value="";if(!f)return;$("bk").value=await f.text();importText()});
 {const fname=()=>{const d=new Date();return`collection-speed-champions-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`};
 const mk=()=>new File([exportData()],fname().replace(/\.json$/,".txt"),{type:"text/plain"});
-try{if(navigator.canShare&&navigator.canShare({files:[mk()]}))$("sh").hidden=false}catch(e){}
-$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:"Ma collection Speed Champions"});$("bkm").textContent="Fichier partagé."}catch(e){if(e.name!=="AbortError")$("bkm").textContent="Partage impossible ("+e.name+") : utilise « Exporter en fichier JSON »."}})}
+try{if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[mk()]}))$("sh").hidden=false}catch(e){}
+$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:"Ma collection Speed Champions"});$("bkm").textContent="Fichier partagé."}catch(e){if(e.name!=="AbortError"){$("dl").click();$("bkm").textContent="Le téléphone a refusé le partage ("+e.name+"). Le fichier est enregistré dans Téléchargements : ouvre l'app Google Drive, touche + puis Importer pour l'y mettre."}}})}
 $("exp").addEventListener("click",async()=>{const v=exportData();$("bk").value=v;try{await navigator.clipboard.writeText(v);$("bkm").textContent="Sauvegarde copiée."}catch(e){$("bkm").textContent="Copie la sauvegarde affichée ci-dessus."}});
 function importText(){try{const o=JSON.parse($("bk").value);if(!o||typeof o.owned!=="object")throw 0;
  const m={};for(const[k,v]of Object.entries(o.owned))if(BY[k])m[k]={p:cleanP(v&&v.p)};
