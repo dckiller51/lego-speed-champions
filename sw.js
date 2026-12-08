@@ -1,5 +1,5 @@
 // Garde la page et les photos en cache pour qu'elle marche sans connexion.
-const CACHE = "sc-v8";
+const CACHE = "sc-v9";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-32.png", "icons/icon-512-maskable.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

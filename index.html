@@ -127,7 +127,7 @@ dialog .cap span{display:block;font-size:13px;color:var(--mute)}
 <main class="wrap">
 <details class="note"><summary>Sauvegarder ou transférer ma collection</summary>
 <p>Ta collection reste dans ce navigateur. Exporte-la en fichier JSON pour la garder en sécurité ou la passer sur un autre appareil, puis importe ce fichier là-bas. Sur téléphone, « Partager » ouvre le menu de partage : choisis Google Drive, un e-mail ou une messagerie pour l'envoyer à ton autre appareil.</p>
-<p><button class="chip" id="sh" hidden>Partager / Enregistrer sur Drive</button> <button class="chip" id="dl">Exporter en fichier JSON</button> <button class="chip" id="ul">Importer un fichier JSON</button><input type="file" id="ulf" accept=".json,application/json" hidden></p>
+<p><button class="chip" id="sh" hidden>Partager / Enregistrer sur Drive</button> <button class="chip" id="dl">Exporter en fichier JSON</button> <button class="chip" id="ul">Importer un fichier JSON</button><input type="file" id="ulf" accept=".json,.txt,application/json,text/plain" hidden></p>
 <p>Ou en texte : <button class="chip" id="exp">Copier ma sauvegarde</button> <button class="chip" id="imp">Importer le texte</button></p>
 <textarea id="bk" rows="3" aria-label="Sauvegarde en texte"></textarea>
 <p id="bkm" role="status"></p>
@@ -338,9 +338,9 @@ $("dl").addEventListener("click",()=>{const a=document.createElement("a");a.href
 $("ul").addEventListener("click",()=>$("ulf").click());
 $("ulf").addEventListener("change",async()=>{const f=$("ulf").files[0];$("ulf").value="";if(!f)return;$("bk").value=await f.text();importText()});
 {const fname=()=>{const d=new Date();return`collection-speed-champions-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`};
-const mk=()=>new File([exportData()],fname(),{type:"application/json"});
+const mk=()=>new File([exportData()],fname().replace(/\.json$/,".txt"),{type:"text/plain"});
 try{if(navigator.canShare&&navigator.canShare({files:[mk()]}))$("sh").hidden=false}catch(e){}
-$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:"Ma collection Speed Champions"});$("bkm").textContent="Fichier partagé."}catch(e){if(e.name!=="AbortError")$("bkm").textContent="Partage impossible : utilise « Exporter en fichier JSON »."}})}
+$("sh").addEventListener("click",async()=>{try{await navigator.share({files:[mk()],title:"Ma collection Speed Champions"});$("bkm").textContent="Fichier partagé."}catch(e){if(e.name!=="AbortError")$("bkm").textContent="Partage impossible ("+e.name+") : utilise « Exporter en fichier JSON »."}})}
 $("exp").addEventListener("click",async()=>{const v=exportData();$("bk").value=v;try{await navigator.clipboard.writeText(v);$("bkm").textContent="Sauvegarde copiée."}catch(e){$("bkm").textContent="Copie la sauvegarde affichée ci-dessus."}});
 function importText(){try{const o=JSON.parse($("bk").value);if(!o||typeof o.owned!=="object")throw 0;
  const m={};for(const[k,v]of Object.entries(o.owned))if(BY[k])m[k]={p:cleanP(v&&v.p)};
