@@ -1,4 +1,4 @@
-"""Télécharge les photos des sets dans images/ (lancé par l'action GitHub).
+"""Télécharge les photos des sets de toutes les collections dans images/ (lancé par l'action GitHub).
 
 - images/NUM.jpg et images/large/NUM.jpg : photo principale (Brickset, sinon LEGO)
 - images/gallery/NUM-1.jpg, NUM-2.jpg... : galerie officielle LEGO (images/lego-photos.txt)
@@ -31,9 +31,12 @@ def lego(asset, width):
     return f"{LEGO}{asset}?fit=bounds&format=jpg&quality=80&width={width}&height={width}&bgcolor=ffffff"
 
 
-html = open("index.html", encoding="utf-8").read()
-raw = re.search(r"const RAW=`(.*?)`;", html, re.S).group(1)
-sets = sorted(set(re.findall(r"^(\d{5})\|", raw.strip(), re.M)))
+# Tous les sets de toutes les collections (collections/liste.json)
+sets = set()
+for cid in json.load(open("collections/liste.json", encoding="utf-8")):
+    col = json.load(open(f"collections/{cid}.json", encoding="utf-8"))
+    sets.update(str(x["n"]) for x in col["sets"] if re.fullmatch(r"\d{5}", str(x["n"])))
+sets = sorted(sets)
 
 gallery = {}
 for line in open("images/lego-photos.txt", encoding="utf-8"):

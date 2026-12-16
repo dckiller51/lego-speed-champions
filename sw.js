@@ -1,6 +1,6 @@
 // Garde la page et les photos en cache pour qu'elle marche sans connexion.
-const CACHE = "sc-v11";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-32.png", "icons/icon-512-maskable.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "sc-v12";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-32.png", "icons/icon-512-maskable.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "collections/liste.json", "collections/speed-champions.json", "collections/technic.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -23,8 +23,8 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html")));
     return;
   }
-  // Liste des galeries : réseau d'abord, pour voir les nouvelles photos.
-  if (url.pathname.endsWith("gallery.json")) {
+  // Liste des galeries et fichiers des collections : réseau d'abord, pour voir les nouveautés.
+  if (url.pathname.endsWith("gallery.json") || url.pathname.includes("/collections/")) {
     e.respondWith(fetch(req).then(r => {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r;
     }).catch(() => caches.match(req)));

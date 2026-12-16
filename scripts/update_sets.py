@@ -1,8 +1,10 @@
-"""Met à jour la liste des sets dans index.html depuis l'API Brickset (lancé chaque semaine par l'action GitHub).
+"""Met à jour les collections (collections/*.json) depuis l'API Brickset (lancé chaque semaine par l'action GitHub).
 
-- ajoute les nouveaux sets Speed Champions (numéro à 5 chiffres, hors packs « 66xxx »)
+Pour chaque collection qui a un bloc "brickset" (thème Brickset) :
 - complète la date et le prix de sortie (en euros) des sets déjà listés, s'ils manquent ou ont changé
 - ajoute les codes-barres (EAN/UPC) utilisés par le scanner de la page
+- si "autoAdd" vaut true, ajoute les nouveaux sets du thème (numéro à 5 chiffres, hors packs « 66xxx »)
+- sinon, liste les nouveaux sets du thème dans le résumé de l'action, pour les trier à la main
 La clé API est lue dans la variable d'environnement BRICKSET_API_KEY (secret GitHub).
 """
 import json, os, re, sys, urllib.parse, urllib.request
@@ -11,23 +13,23 @@ key = os.environ.get("BRICKSET_API_KEY", "").strip()
 if not key:
     sys.exit("BRICKSET_API_KEY manquant : ajoute le secret dans Settings > Secrets and variables > Actions.")
 
-params = json.dumps({"theme": "Speed Champions", "pageSize": 500, "extendedData": 0})
-url = "https://brickset.com/api/v3.asmx/getSets?" + urllib.parse.urlencode({"apiKey": key, "userHash": "", "params": params})
-with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "speed-champions-collection"}), timeout=60) as r:
-    data = json.load(r)
-if data.get("status") != "success":
-    sys.exit("Erreur Brickset : " + str(data.get("message")))
+DIR = "collections"
 
-html = open("index.html", encoding="utf-8").read()
-m = re.search(r"const RAW=`(.*?)`;", html, re.S)
-rows = [l.split("|") for l in m.group(1).strip().split("\n")]
-known = {r[0]: r for r in rows}
+
+def brickset(theme):
+    params = json.dumps({"theme": theme, "pageSize": 500, "extendedData": 0})
+    url = "https://brickset.com/api/v3.asmx/getSets?" + urllib.parse.urlencode({"apiKey": key, "userHash": "", "params": params})
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lego-collections"}), timeout=60) as r:
+        data = json.load(r)
+    if data.get("status") != "success":
+        sys.exit("Erreur Brickset : " + str(data.get("message")))
+    return data.get("sets", [])
 
 
 def euro(s):
     lc = s.get("LEGOCom") or {}
     p = (lc.get("DE") or {}).get("retailPrice") or (lc.get("FR") or {}).get("retailPrice")
-    return f"{p:.2f}" if p else ""
+    return round(float(p), 2) if p else None
 
 
 def codes(s):
@@ -42,41 +44,57 @@ def month(s):
     return f"{s.get('year')}-01" if s.get("year") else ""
 
 
-added, changed = [], []
-for s in data.get("sets", []):
-    n = str(s.get("number", ""))
-    if s.get("numberVariant") != 1 or not re.fullmatch(r"\d{5}", n) or n.startswith("66"):
-        continue
-    if (s.get("category") or "Normal") not in ("Normal",):
-        continue
-    d, p, e = month(s), euro(s), codes(s)
-    if n in known:
-        r = known[n]
-        while len(r) < 5:
-            r.append("")
-        # n'écrase une date ou un prix que s'ils manquent ou si Brickset en donne un plus précis
-        if d and d != r[2] and int(d[:4]) >= 2026:
-            r[2] = d; changed.append(n)
-        if p and not r[3]:
-            r[3] = p; changed.append(n)
-        if e and e != r[4]:
-            r[4] = e; changed.append(n)
-    elif d:
-        name = re.sub(r"[|`\\]", " ", s.get("name", "")).strip()
-        if n.startswith("30"):
-            name += " (polybag)"
-        r = [n, name, d, p, e]
-        rows.append(r); known[n] = r; added.append(f"{n} {name}")
+def dump(col):
+    """Écrit le fichier avec un set par ligne, pour des différences lisibles."""
+    head = json.dumps({k: v for k, v in col.items() if k != "sets"}, ensure_ascii=False, indent=1)[:-2]
+    body = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in col["sets"])
+    return head + ',\n "sets": [\n' + body + "\n ]\n}\n"
 
-if not added and not changed:
-    print("Aucune nouveauté.")
-    sys.exit(0)
 
-rows.sort(key=lambda r: (r[2], r[0]))
-raw = "\n".join("|".join(r[:5]).rstrip("|") for r in rows) + "\n"
-html = html[:m.start(1)] + raw + html[m.end(1):]
-open("index.html", "w", encoding="utf-8", newline="").write(html)
-print("Nouveaux sets :", ", ".join(added) or "aucun")
-print("Sets mis à jour :", ", ".join(sorted(set(changed))) or "aucun")
+summary = []
+for cid in json.load(open(os.path.join(DIR, "liste.json"), encoding="utf-8")):
+    path = os.path.join(DIR, cid + ".json")
+    col = json.load(open(path, encoding="utf-8"))
+    cfg = col.get("brickset") or {}
+    if not cfg.get("theme"):
+        continue
+    known = {x["n"]: x for x in col["sets"]}
+    added, changed, todo = [], [], []
+    for s in brickset(cfg["theme"]):
+        n = str(s.get("number", ""))
+        if s.get("numberVariant") != 1 or not re.fullmatch(r"\d{5}", n) or n.startswith("66"):
+            continue
+        if (s.get("category") or "Normal") not in ("Normal",):
+            continue
+        d, p, e = month(s), euro(s), codes(s)
+        if n in known:
+            x = known[n]
+            # n'écrase une date ou un prix que s'ils manquent ou si Brickset en donne un plus précis
+            if d and d != x.get("date") and int(d[:4]) >= 2026:
+                x["date"] = d; changed.append(n)
+            if p and not x.get("rrp"):
+                x["rrp"] = p; changed.append(n)
+            if e and e != x.get("ean", ""):
+                x["ean"] = e; changed.append(n)
+        elif d:
+            name = re.sub(r"[|`\\]", " ", s.get("name", "")).strip()
+            if n.startswith("30"):
+                name += " (polybag)"
+            if cfg.get("autoAdd"):
+                x = {"n": n, "name": name, "date": d, "rrp": p}
+                if e:
+                    x["ean"] = e
+                col["sets"].append(x); known[n] = x; added.append(f"{n} {name}")
+            elif int(d[:4]) >= 2015:
+                todo.append(f"{n} {name} ({d})")
+    if added or changed:
+        col["sets"].sort(key=lambda x: (x["date"], x["n"]))
+        open(path, "w", encoding="utf-8", newline="").write(dump(col))
+    print(f"[{cid}] nouveaux : {', '.join(added) or 'aucun'} ; mis à jour : {', '.join(sorted(set(changed))) or 'aucun'}")
+    summary.append(f"### {cid}\n\nNouveaux sets : {', '.join(added) or 'aucun'}\n\nMis à jour : {', '.join(sorted(set(changed))) or 'aucun'}\n")
+    if todo:
+        print(f"[{cid}] sets du thème non listés (à ajouter à la main si besoin) : {len(todo)}")
+        summary.append("Sets du thème « " + cfg["theme"] + " » non listés, à trier à la main :\n\n" + "\n".join("- " + t for t in sorted(todo)) + "\n")
+
 with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as f:
-    f.write("Nouveaux sets : " + (", ".join(added) or "aucun") + "\n\nMis à jour : " + (", ".join(sorted(set(changed))) or "aucun") + "\n")
+    f.write("\n".join(summary))
